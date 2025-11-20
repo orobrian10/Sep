@@ -1,0 +1,8 @@
+protected/runtime/*.db
+protected/vendor/*
+vendors/*
+assets/*
+assetsAdmin/*
+css/*
+img/*
+fonts/*
