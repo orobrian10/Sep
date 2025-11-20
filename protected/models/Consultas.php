@@ -9,8 +9,15 @@ class Consultas
         $string = trim($string);
 
         $string = str_replace(
-            array("\\", "¨", "''", "'", "-",
-                ";", " "),
+            array(
+                "\\",
+                "¨",
+                "''",
+                "'",
+                "-",
+                ";",
+                " "
+            ),
             ' ',
             $string
         );
@@ -458,7 +465,7 @@ class Consultas
                 );
             endif;
         endforeach;
-//        $res[] = array(
+        //        $res[] = array(
 //            'tip' => $tipo['ate'],
 //            'txt' => $tipo['tat']
 //        );
@@ -493,9 +500,9 @@ class Consultas
         $canSab = $dias['Sab'];
         $res = array();
         $res[] = array(
-            'year' => (int)date("Y"),
-            'month' => (int)date("m"),
-            'day' => (int)date("d"),
+            'year' => (int) date("Y"),
+            'month' => (int) date("m"),
+            'day' => (int) date("d"),
         );
         foreach ($db as $d):
             $diaFec = date("D", strtotime($d['fec']));
@@ -521,9 +528,9 @@ class Consultas
             endswitch;
             if ($d['cantidad'] >= $can):
                 $res[] = array(
-                    'year' => (int)date("Y", strtotime($d['fec'])),
-                    'month' => (int)date("m", strtotime($d['fec'])),
-                    'day' => (int)date("d", strtotime($d['fec'])),
+                    'year' => (int) date("Y", strtotime($d['fec'])),
+                    'month' => (int) date("m", strtotime($d['fec'])),
+                    'day' => (int) date("d", strtotime($d['fec'])),
                 );
 
             endif;
@@ -953,5 +960,76 @@ class Consultas
         return sistema::execute($sql);
     }
 
+    // Socios methods
+    public static function getSocioByDocumento($tipo, $numero)
+    {
+        $sql = "Select * From soc_tbl Where Doc_Tipo_Soc = '$tipo' And Doc_Numero_Soc = '$numero' And Est_Soc = 1";
+        return sistema::getFila($sql);
+    }
+
+    public static function insertSocio($nombre, $apellido, $domicilio, $nro, $piso, $departamento, $telefono, $cod_postal, $localidad, $email, $doc_tipo, $doc_numero, $fecha_nacimiento, $grupo_familiar, $acepta_terminos, $archivo_nombre = '', $tipo_pago = '', $cbu = '', $titular_nombre = '', $titular_apellido = '', $tarjeta_numero = '', $tarjeta_vencimiento = '', $tarjeta_codigo = '')
+    {
+        $fecha_nacimiento = sistema::fecha_a_numero($fecha_nacimiento);
+        $grupo_familiar_json = json_encode($grupo_familiar);
+        $fecha_registro = date('Y-m-d H:i:s');
+
+        $sql = "Insert into soc_tbl "
+            . "("
+            . "Nombre_Soc,"
+            . "Apellido_Soc,"
+            . "Domicilio_Soc,"
+            . "Nro_Soc,"
+            . "Piso_Soc,"
+            . "Departamento_Soc,"
+            . "Telefono_Soc,"
+            . "Cod_Postal_Soc,"
+            . "Localidad_Soc,"
+            . "Email_Soc,"
+            . "Doc_Tipo_Soc,"
+            . "Doc_Numero_Soc,"
+            . "Fecha_Nacimiento_Soc,"
+            . "Grupo_Familiar_Soc,"
+            . "Acepta_Terminos_Soc,"
+            . "Archivo_Soc,"
+            . "Tipo_Pago_Soc,"
+            . "CBU_Soc,"
+            . "Titular_Nombre_Soc,"
+            . "Titular_Apellido_Soc,"
+            . "Tarjeta_Numero_Soc,"
+            . "Tarjeta_Vencimiento_Soc,"
+            . "Tarjeta_Codigo_Soc,"
+            . "Fecha_Registro_Soc,"
+            . "Est_Soc"
+            . ") "
+            . "VALUES "
+            . "("
+            . "'$nombre',"
+            . "'$apellido',"
+            . "'$domicilio',"
+            . "'$nro',"
+            . "'$piso',"
+            . "'$departamento',"
+            . "'$telefono',"
+            . "'$cod_postal',"
+            . "'$localidad',"
+            . "'$email',"
+            . "'$doc_tipo',"
+            . "'$doc_numero',"
+            . "$fecha_nacimiento,"
+            . "'$grupo_familiar_json',"
+            . "$acepta_terminos,"
+            . "'$archivo_nombre',"
+            . "'$tipo_pago',"
+            . "'$cbu',"
+            . "'$titular_nombre',"
+            . "'$titular_apellido',"
+            . "'$tarjeta_numero',"
+            . "'$tarjeta_vencimiento',"
+            . "'$tarjeta_codigo',"
+            . "'$fecha_registro',"
+            . "1"
+            . ")";
+        return sistema::execute($sql);
+    }
 
 }

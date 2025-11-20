@@ -41,14 +41,14 @@ require Yii::getPathOfAlias('application.views.layouts.header') . '.php';
                                         <div class="form-group">
                                             <label for="dni">D.N.I.</label>
                                             <input id="reg-dni" name="reg-dni" type="text"
-                                                   class="form-control js-entero">
+                                                class="form-control js-entero">
                                         </div>
                                     </div>
                                     <div class="col-lg-3">
                                         <div class="form-group">
                                             <label for="reg-nac">Fecha de Nacimiento</label>
                                             <input id="reg-nac" style="text-align:center;" name="reg-nac" type="text"
-                                                   class="form-control">
+                                                class="form-control">
                                         </div>
                                     </div>
                                     <div class="col-lg-3">
@@ -81,14 +81,14 @@ require Yii::getPathOfAlias('application.views.layouts.header') . '.php';
                                         <div class="form-group">
                                             <label for="tel">Teléfono</label>
                                             <input id="reg-tel" name="reg-tel" type="text"
-                                                   class="form-control js-entero">
+                                                class="form-control js-entero">
                                         </div>
                                     </div>
                                     <div class="col-lg-3">
                                         <div class="form-group">
                                             <label for="cel">Celular</label>
                                             <input id="reg-cel" name="reg-cel" type="text"
-                                                   class="form-control js-entero">
+                                                class="form-control js-entero">
                                         </div>
                                     </div>
                                 </div>
@@ -102,8 +102,9 @@ require Yii::getPathOfAlias('application.views.layouts.header') . '.php';
                                                 $pro = Consultas::getProvincias();
                                                 foreach ($pro as $p):
                                                     ?>
-                                                    <option value="<?php echo $p['Id_Pro']; ?>"><?php echo $p['Nom_Pro']; ?></option>
-                                                <?php
+                                                    <option value="<?php echo $p['Id_Pro']; ?>"><?php echo $p['Nom_Pro']; ?>
+                                                    </option>
+                                                    <?php
                                                 endforeach;
                                                 ?>
                                             </select>
@@ -130,7 +131,7 @@ require Yii::getPathOfAlias('application.views.layouts.header') . '.php';
                             <div class="col-lg-12">
                                 <div class="alert alert-success text-center">
                                     <strong>¡ Te registraste correctamente !</strong> <a href="/login"
-                                                                                         style="color: #061a3a;font-weight: bold;text-decoration: none;">click
+                                        style="color: #061a3a;font-weight: bold;text-decoration: none;">click
                                         aqui para Iniciar Sesión</a>
                                 </div>
                             </div>
@@ -151,5 +152,5 @@ require Yii::getPathOfAlias('application.views.layouts.header') . '.php';
 <?php require Yii::getPathOfAlias('application.views.layouts.footer') . '.php'; ?>
 
 <script type="text/javascript"
-        src="<?php echo Yii::app()->assetManager->getPublishedUrl(Yii::getPathOfAlias('application.views.site.registro') . '.js') ?>">
-</script>
+    src="<?php echo Yii::app()->assetManager->getPublishedUrl(Yii::getPathOfAlias('application.views.site.registro') . '.js') ?>">
+    </script>
