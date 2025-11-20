@@ -1032,4 +1032,16 @@ class Consultas
         return sistema::execute($sql);
     }
 
+    public static function getSocios()
+    {
+        $sql = "Select * From soc_tbl Where Est_Soc = 1 Order By Fecha_Registro_Soc DESC";
+        return sistema::getFilas($sql);
+    }
+
+    public static function getSocioPorId($id)
+    {
+        $sql = "Select * From soc_tbl Where Id_Soc = $id";
+        return sistema::getFila($sql);
+    }
+
 }

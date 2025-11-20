@@ -16,20 +16,23 @@ class AdminController extends Controller
         //metodo usado por el filtro 'accessControl'
         return array(
             //TODOS TIENEN ACCESO A LA ACCION LOGIN, ERROR
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
                     ''
                 ),
                 'users' => array('*'),
             ),
             //TODAS LAS ACCIONES CON ACCESO PARA TODOS LOS USUARIOS LOGGEADOS //
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
                     ''
                 ),
                 'users' => array('@'),
             ),
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
                     'Index',
                     'Especialidad',
@@ -55,12 +58,16 @@ class AdminController extends Controller
                     'TurnosSinConfirmar',
                     'AjaxModificaUsuario',
                     'GetTablaUsuariosRegistrados',
-'VerTurnos'
+                    'VerTurnos',
+                    'ReporteSocios',
+                    'GetTablaSocios',
+                    'GetSocioDetalle'
                 ),
                 'expression' => "Yii::app()->session['USU']['Per_Usu']==3 || Yii::app()->session['USU']['Per_Usu']==5 || Yii::app()->session['USU']['Per_Usu']==7",
             ),
             //NEGAMOS TODOS LOS USUARIOS
-            array('deny',
+            array(
+                'deny',
                 'users' => array('*'),
             ),
         );
@@ -169,7 +176,7 @@ class AdminController extends Controller
         $model->prov = (Yii::app()->request->getParam('reg-prov')) ? Yii::app()->request->getParam('reg-prov') : '1';
         $model->ciu = (Yii::app()->request->getParam('reg-ciu')) ? Yii::app()->request->getParam('reg-ciu') : '1';
         $model->dir = (Yii::app()->request->getParam('reg-dir')) ? Yii::app()->request->getParam('reg-dir') : '1';
-	$model->tip = 2;
+        $model->tip = 2;
 
         if ($model->validate()):
             $res = array(
@@ -457,5 +464,124 @@ class AdminController extends Controller
                 echo CJSON::encode($res);
             endif;
         endif;
+    }
+    public function actionReporteSocios()
+    {
+        $this->render('reporteSocios');
+    }
+
+    public function actionGetTablaSocios()
+    {
+        if (Yii::app()->request->getParam('loadTbl')):
+
+            $requestData = $_REQUEST;
+
+            $columns = array(
+                0 => 'Nombre_Soc',
+                1 => 'Apellido_Soc',
+                2 => 'Doc_Numero_Soc',
+                3 => 'Email_Soc',
+                4 => 'Telefono_Soc',
+                5 => 'Fecha_Registro_Soc',
+                6 => 'Tipo_Pago_Soc',
+                7 => 'Archivo_Soc',
+            );
+
+            $sql = "select * from soc_tbl where 1=1 ";
+
+            // Filtros
+            // Estado
+            $estado = isset($requestData['estado']) ? $requestData['estado'] : '';
+            if ($estado !== '') {
+                $sql .= " AND Est_Soc = '" . $estado . "' ";
+            }
+
+            // Tipo Doc
+            if (!empty($requestData['doc_tipo'])) {
+                var_dump($requestData['doc_tipo']);
+                exit();
+                $sql .= " AND Doc_Tipo_Soc = '" . $requestData['doc_tipo'] . "' ";
+            }
+
+            // Nro Doc
+            if (!empty($requestData['doc_nro'])) {
+                $sql .= " AND Doc_Numero_Soc LIKE '%" . $requestData['doc_nro'] . "%' ";
+            }
+
+            // Tipo Pago
+            if (!empty($requestData['tipo_pago'])) {
+                $sql .= " AND Tipo_Pago_Soc = '" . $requestData['tipo_pago'] . "' ";
+            }
+
+            // Fechas
+            if (!empty($requestData['fecha_desde'])) {
+                $sql .= " AND Fecha_Registro_Soc >= '" . $requestData['fecha_desde'] . " 00:00:00' ";
+            }
+            if (!empty($requestData['fecha_hasta'])) {
+                $sql .= " AND Fecha_Registro_Soc <= '" . $requestData['fecha_hasta'] . " 23:59:59' ";
+            }
+
+            // Busqueda General
+            if (!empty($requestData['search']['value'])) {
+                $value = $requestData['search']['value'];
+                $sql .= " AND (Nombre_Soc like '%" . $value . "%' or Apellido_Soc like '%" . $value . "%' or Doc_Numero_Soc like '%" . $value . "%' or Email_Soc like '%" . $value . "%' or CONCAT(Nombre_Soc,' ',Apellido_Soc) like '%" . $value . "%')";
+            }
+
+            // Obtener total filtrado antes del limit
+            $queryTotal = sistema::getFilas($sql);
+            $totalFiltered = count($queryTotal);
+            $totalData = $totalFiltered;
+
+            $sql .= " ORDER BY " . $columns[$requestData['order'][0]['column']] . " " . $requestData['order'][0]['dir']
+                . " LIMIT " . $requestData['length'] . " OFFSET " . $requestData['start'];
+
+            $query = sistema::getFilas($sql);
+
+            $data = array();
+            foreach ($query as $s):
+                $archivo = '';
+                if (!empty($s['Archivo_Soc'])) {
+                    $archivo = '<a href="' . Yii::app()->baseUrl . '/uploads/socios/' . $s['Archivo_Soc'] . '" target="_blank" class="btn btn-xs btn-info"><i class="fa fa-download"></i> Descargar</a>';
+                } else {
+                    $archivo = '<span class="label label-default">Sin archivo</span>';
+                }
+
+                $tipoPago = '';
+                if ($s['Tipo_Pago_Soc'] == 'cbu') {
+                    $tipoPago = '<span class="label label-primary">CBU</span>';
+                } elseif ($s['Tipo_Pago_Soc'] == 'credito') {
+                    $tipoPago = '<span class="label label-success">Crédito</span>';
+                }
+
+                $data[] = array(
+                    ucwords($s['Nombre_Soc']),
+                    ucwords($s['Apellido_Soc']),
+                    $s['Doc_Numero_Soc'],
+                    $s['Email_Soc'],
+                    $s['Telefono_Soc'],
+                    date('d/m/Y H:i', strtotime($s['Fecha_Registro_Soc'])),
+                    $tipoPago,
+                    $archivo,
+                    '<button class="btn btn-xs btn-default btn-detalle" data-id="' . $s['Id_Soc'] . '"><i class="fa fa-eye"></i></button>'
+                );
+            endforeach;
+
+            $json_data = array(
+                "draw" => intval($requestData['draw']),
+                "recordsTotal" => intval($totalData),
+                "recordsFiltered" => intval($totalFiltered),
+                "data" => $data
+            );
+
+            echo CJSON::encode($json_data);
+            Yii::app()->end();
+        endif;
+    }
+
+    public function actionGetSocioDetalle()
+    {
+        $id = Yii::app()->request->getParam('id');
+        $socio = Consultas::getSocioPorId($id);
+        $this->renderPartial('_detalleSocio', array('socio' => $socio));
     }
 }
