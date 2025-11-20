@@ -31,14 +31,14 @@ return array(
                 )
             ),
         ),
-        'Smtpmail'=>array(
-            'class'=>'application.extensions.smtpmail.PHPMailer',
-            'Host'=>"smtpout.secureserver.net",
-            'Username'=>'sep@sep.com.ar',
-            'Password'=>'Romancito10!',
-            'Mailer'=>'SMTP',
-            'Port'=>465,
-            'SMTPAuth'=>true,
+        'Smtpmail' => array(
+            'class' => 'application.extensions.smtpmail.PHPMailer',
+            'Host' => "smtpout.secureserver.net",
+            'Username' => 'sep@sep.com.ar',
+            'Password' => 'Romancito10!',
+            'Mailer' => 'SMTP',
+            'Port' => 465,
+            'SMTPAuth' => true,
         ),
         // uncomment the following to enable URLs in path-format
         'urlManager' => array(
@@ -76,6 +76,7 @@ return array(
                 'validaLogin' => 'site/AjaxValidaLogin',
                 'GetProfesionales' => 'site/GetProfesionales',
                 'AjaxValidaTurno' => 'site/AjaxValidaTurno',
+                'AjaxValidaSocio' => 'site/AjaxValidaSocio',
                 'GetPlanes' => 'site/GetPlanes',
                 'GetLocalidades' => 'site/GetLocalidades',
                 'ConfirmarTurno' => 'site/ConfirmarTurno',

@@ -18,7 +18,8 @@ class SiteController extends Controller
         //metodo usado por el filtro 'accessControl'
         return array(
             //TODOS TIENEN ACCESO A LA ACCION LOGIN, ERROR
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
                     'Index',
                     'Registro',
@@ -46,28 +47,32 @@ class SiteController extends Controller
                     'Servicios',
                     'Emergencias',
                     'Socios',
+                    'AjaxValidaSocio',
                     'GetVacaciones',
                     'CreateDateRange',
                 ),
                 'users' => array('*'),
             ),
             //TODAS LAS ACCIONES CON ACCESO PARA TODOS LOS USUARIOS LOGGEADOS //
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
                     'Turnos',
                     'NuevoTurno',
-'VerTurnos',
+                    'VerTurnos',
                 ),
                 'users' => array('@'),
             ),
-            array('allow',
+            array(
+                'allow',
                 'actions' => array(
-                    
+
                 ),
                 'expression' => "Yii::app()->session['USU']['Per_Usu']==1",
             ),
             //NEGAMOS TODOS LOS USUARIOS
-            array('deny',
+            array(
+                'deny',
                 'users' => array('*'),
             ),
         );
@@ -511,7 +516,147 @@ ul.sidebar li a h1,ul.sidebar li a h2,ul.sidebar li a h3,ul.sidebar li a h4,ul.s
 
     public function actionSocios()
     {
-        $this->render('socios');
+        $model = new frm_socios();
+        $this->render('socios', array('model' => $model));
+    }
+
+    public function actionAjaxValidaSocio()
+    {
+        $model = new frm_socios();
+
+        $model->nombre = (Yii::app()->request->getParam('soc-nombre')) ? Yii::app()->request->getParam('soc-nombre') : '';
+        $model->apellido = (Yii::app()->request->getParam('soc-apellido')) ? Yii::app()->request->getParam('soc-apellido') : '';
+        $model->domicilio = (Yii::app()->request->getParam('soc-domicilio')) ? Yii::app()->request->getParam('soc-domicilio') : '';
+        $model->nro = (Yii::app()->request->getParam('soc-nro')) ? Yii::app()->request->getParam('soc-nro') : '';
+        $model->piso = (Yii::app()->request->getParam('soc-piso')) ? Yii::app()->request->getParam('soc-piso') : '';
+        $model->departamento = (Yii::app()->request->getParam('soc-departamento')) ? Yii::app()->request->getParam('soc-departamento') : '';
+        $model->telefono = (Yii::app()->request->getParam('soc-telefono')) ? Yii::app()->request->getParam('soc-telefono') : '';
+        $model->cod_postal = (Yii::app()->request->getParam('soc-cod_postal')) ? Yii::app()->request->getParam('soc-cod_postal') : '';
+        $model->localidad = (Yii::app()->request->getParam('soc-localidad')) ? Yii::app()->request->getParam('soc-localidad') : '';
+        $model->email = (Yii::app()->request->getParam('soc-email')) ? Yii::app()->request->getParam('soc-email') : '';
+        $model->doc_tipo = (Yii::app()->request->getParam('soc-doc_tipo')) ? Yii::app()->request->getParam('soc-doc_tipo') : '';
+        $model->doc_numero = (Yii::app()->request->getParam('soc-doc_numero')) ? Yii::app()->request->getParam('soc-doc_numero') : '';
+        $model->fecha_nacimiento = (Yii::app()->request->getParam('soc-fecha_nacimiento')) ? Yii::app()->request->getParam('soc-fecha_nacimiento') : '';
+        $model->acepta_terminos = (Yii::app()->request->getParam('soc-acepta_terminos')) ? 1 : 0;
+
+        // Get family group array
+        $grupo_familiar = (Yii::app()->request->getParam('grupo_familiar')) ? Yii::app()->request->getParam('grupo_familiar') : array();
+        $model->grupo_familiar = $grupo_familiar;
+
+        // Get payment type and set scenario
+        $tipo_pago = (Yii::app()->request->getParam('soc-tipo_pago')) ? Yii::app()->request->getParam('soc-tipo_pago') : '';
+        $model->tipo_pago = $tipo_pago;
+
+        // Set validation scenario based on payment type
+        if ($tipo_pago === 'cbu') {
+            $model->setScenario('cbu');
+            $model->cbu = (Yii::app()->request->getParam('soc-cbu')) ? Yii::app()->request->getParam('soc-cbu') : '';
+        } elseif ($tipo_pago === 'credito') {
+            $model->setScenario('credito');
+            $model->titular_nombre = (Yii::app()->request->getParam('soc-titular_nombre')) ? Yii::app()->request->getParam('soc-titular_nombre') : '';
+            $model->titular_apellido = (Yii::app()->request->getParam('soc-titular_apellido')) ? Yii::app()->request->getParam('soc-titular_apellido') : '';
+            $model->tarjeta_numero = (Yii::app()->request->getParam('soc-tarjeta_numero')) ? Yii::app()->request->getParam('soc-tarjeta_numero') : '';
+            $model->tarjeta_vencimiento = (Yii::app()->request->getParam('soc-tarjeta_vencimiento')) ? Yii::app()->request->getParam('soc-tarjeta_vencimiento') : '';
+            $model->tarjeta_codigo = (Yii::app()->request->getParam('soc-tarjeta_codigo')) ? Yii::app()->request->getParam('soc-tarjeta_codigo') : '';
+        }
+
+        // Handle file upload (only required for CBU)
+        $archivo_nombre = '';
+        if ($tipo_pago === 'cbu') {
+            if (isset($_FILES['soc-archivo']) && $_FILES['soc-archivo']['error'] == 0) {
+                $file = $_FILES['soc-archivo'];
+                $allowed_types = array('application/pdf', 'image/jpeg', 'image/jpg', 'image/png');
+                $max_size = 5 * 1024 * 1024; // 5MB
+
+                if (!in_array($file['type'], $allowed_types)) {
+                    $res = array(
+                        'error' => true,
+                        'info' => array('archivo' => array('Formato de archivo no permitido. Use PDF, JPG o PNG.')),
+                    );
+                    echo CJSON::encode($res);
+                    return;
+                }
+
+                if ($file['size'] > $max_size) {
+                    $res = array(
+                        'error' => true,
+                        'info' => array('archivo' => array('El archivo no puede superar los 5MB.')),
+                    );
+                    echo CJSON::encode($res);
+                    return;
+                }
+
+                // Create uploads directory if it doesn't exist
+                $upload_dir = Yii::getPathOfAlias('webroot') . '/uploads/socios/';
+                if (!file_exists($upload_dir)) {
+                    mkdir($upload_dir, 0777, true);
+                }
+
+                // Generate unique filename
+                $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+                $archivo_nombre = 'socio_' . $model->doc_numero . '_' . time() . '.' . $extension;
+                $upload_path = $upload_dir . $archivo_nombre;
+
+                // Move uploaded file
+                if (!move_uploaded_file($file['tmp_name'], $upload_path)) {
+                    $res = array(
+                        'error' => true,
+                        'info' => array('archivo' => array('Error al guardar el archivo. Intente nuevamente.')),
+                    );
+                    echo CJSON::encode($res);
+                    return;
+                }
+            } else {
+                // File is required for CBU
+                $res = array(
+                    'error' => true,
+                    'info' => array('archivo' => array('Debe adjuntar la constancia de CBU.')),
+                );
+                echo CJSON::encode($res);
+                return;
+            }
+        }
+
+        if ($model->validate()):
+            $res = array(
+                'error' => false,
+            );
+            Consultas::insertSocio(
+                $model->nombre,
+                $model->apellido,
+                $model->domicilio,
+                $model->nro,
+                $model->piso,
+                $model->departamento,
+                $model->telefono,
+                $model->cod_postal,
+                $model->localidad,
+                $model->email,
+                $model->doc_tipo,
+                $model->doc_numero,
+                $model->fecha_nacimiento,
+                $model->grupo_familiar,
+                $model->acepta_terminos,
+                $archivo_nombre,
+                $model->tipo_pago,
+                $model->cbu,
+                $model->titular_nombre,
+                $model->titular_apellido,
+                $model->tarjeta_numero,
+                $model->tarjeta_vencimiento,
+                $model->tarjeta_codigo
+            );
+        else:
+            // If validation fails, delete uploaded file
+            if ($archivo_nombre && file_exists($upload_dir . $archivo_nombre)) {
+                unlink($upload_dir . $archivo_nombre);
+            }
+            $res = array(
+                'error' => true,
+                'info' => $model->errors,
+            );
+        endif;
+        echo CJSON::encode($res);
     }
 
 
@@ -588,7 +733,7 @@ ul.sidebar li a h1,ul.sidebar li a h2,ul.sidebar li a h3,ul.sidebar li a h4,ul.s
         foreach ($res as $r):
             $obsMed = $r['Obs_Med'] . ',';
             $x = strpos($obsMed, $obs);
-            $x = (string)$x;
+            $x = (string) $x;
             if (trim($x) != ''):
                 $pro[] = array(
                     'id' => $r['Id_Med'],
